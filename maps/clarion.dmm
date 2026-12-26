@@ -10523,7 +10523,6 @@
 /obj/cable{
 	icon_state = "1-4"
 	},
-/mob/living/silicon/hivebot/eyebot,
 /turf/simulated/floor/plating,
 /area/station/maintenance/west)
 "cVB" = (
