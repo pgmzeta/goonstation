@@ -1,6 +1,4 @@
-// TODO: Add broken behavior
-// TODO: mechscan fab cost
-/obj/machinery/medchem_intake
+/obj/machinery/chem_chute
 	name = "dispensary supply chute"
 	desc = "A small chute designed to send chemical supplies to medbay. An attached monitoring console shows the levels of supplies present."
 	icon = 'icons/obj/disposal.dmi'
@@ -9,6 +7,7 @@
 	anchored = ANCHORED
 	flags = parent_type::flags | NOSPLASH
 	power_usage = 20
+	deconstruct_flags = DECON_WRENCH | DECON_WELDER | DECON_CROWBAR |  DECON_MULTITOOL
 
 	// real fake computer
 	var/datum/light/light
@@ -23,7 +22,9 @@
 	/// Our connected barrel
 	var/obj/reagent_dispensers/chemicalbarrel/barrel
 
-/obj/machinery/medchem_intake/New()
+	var/emagged = FALSE
+
+/obj/machinery/chem_chute/New()
 	. = ..()
 	START_TRACKING
 
@@ -48,11 +49,11 @@
 
 	AddComponent(/datum/component/fluid_pipe_interface, PROC_REF(on_connect), PROC_REF(on_disconnect), null, TRUE)
 
-/obj/machinery/medchem_intake/initialize()
+/obj/machinery/chem_chute/initialize()
 	. = ..()
 	src.UpdateIcon()
 
-/obj/machinery/medchem_intake/disposing()
+/obj/machinery/chem_chute/disposing()
 	. = ..()
 	STOP_TRACKING
 	QDEL_NULL(src.light)
@@ -61,7 +62,7 @@
 	QDEL_NULL(src.flush_dummy)
 	src.network = null
 
-/obj/machinery/medchem_intake/power_change()
+/obj/machinery/chem_chute/power_change()
 	if(src.powered())
 		src.status &= ~NOPOWER
 		src.UpdateIcon()
@@ -70,7 +71,7 @@
 		SPAWN(rand(0, 15))
 			src.UpdateIcon()
 
-/obj/machinery/medchem_intake/update_icon(...)
+/obj/machinery/chem_chute/update_icon(...)
 	. = ..()
 	if (src.status & BROKEN)
 		src.icon_state = "chemlink-broken"
@@ -86,18 +87,18 @@
 		src.light.enable()
 		if (length(CHEM.MEDICAL.requested_reagents))
 			var/image/overlay = image(src.icon, "chemlink_light")
-			overlay.color = "#09f"
+			overlay.color = "#c00"
 			overlay.plane = PLANE_SELFILLUM
 			src.UpdateOverlays(overlay, "chemlink_light")
 		else
 			src.ClearSpecificOverlays("chemlink_light")
 
-/obj/machinery/medchem_intake/ui_data(mob/user)
+/obj/machinery/chem_chute/ui_data(mob/user)
 	. = ..()
 	.["network"] = src.get_network_reagent_datum()
 	.["req_reagents"] = CHEM.MEDICAL.requested_reagents
 
-/obj/machinery/medchem_intake/ui_static_data(mob/user)
+/obj/machinery/chem_chute/ui_static_data(mob/user)
 	. = list()
 	.["chem_library"] = list()
 	for (var/reagent_id in CHEM.MEDICAL.get_network_allowlist())
@@ -107,24 +108,57 @@
 				"[R.name]" = "[R.description]",
 			)
 
-/obj/machinery/medchem_intake/ui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/chem_chute/ui_interact(mob/user, datum/tgui/ui)
 	ui = tgui_process.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "ChemIntake", capitalize_each_word(src.name))
+		ui = new(user, src, "ChemChute", capitalize_each_word(src.name))
 		ui.open()
 
-// TODO: emag strips filter? Something.
-/obj/machinery/medchem_intake/emag_act(mob/user, obj/item/card/emag/E)
+/obj/machinery/chem_chute/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
+	if (.)
+		return .
 
-/obj/machinery/medchem_intake/attackby(obj/item/I, mob/user)
+	switch(action)
+		if ("request")
+			if (!params["reagent_id"] || !reagents_cache[params["reagent_id"]])
+				return
+			if (CHEM.MEDICAL.requested_reagents.Find(params["reagent_id"]))
+				CHEM.MEDICAL.requested_reagents -= params["reagent_id"]
+			else
+				CHEM.MEDICAL.requested_reagents |= params["reagent_id"]
+			for_by_tcl(chem_chute, /obj/machinery/chem_chute)
+				chem_chute.UpdateIcon()
+
+			ui.send_update(list(
+				"req_reagents" = CHEM.MEDICAL.requested_reagents
+			))
+			return TRUE
+
+
+/obj/machinery/chem_chute/emag_act(mob/user, obj/item/card/emag/E)
+	if (src.emagged)
+		user?.show_message(SPAN_NOTICE("The safety locks on \the [src] are already broken."))
+		return
+	user?.show_message(SPAN_NOTICE("You slide \the [E] across \the [src], breaking the safety locks."))
+	logTheThing(LOG_STATION, src, "is emagged by [user] at [log_loc(src)].")
+	src.emagged = TRUE
+
+/obj/machinery/chem_chute/demag(mob/user)
+	if (!src.emagged)
+		return
+	logTheThing(LOG_STATION, src, "is DE-magged by [user] at [log_loc(src)].")
+	src.emagged = FALSE
+
+/obj/machinery/chem_chute/attackby(obj/item/I, mob/user)
 	if (istype(I, /obj/item/reagent_containers/glass))
+		user.lastattacked = get_weakref(src)
 		src.filtered_transfer(I.reagents, user=user)
 		return
 	. = ..()
 
 /// Transfer a volume of reagents from a reagent datum into the attached network, with a max volume *. Takes optional `user`.
-/obj/machinery/medchem_intake/proc/filtered_transfer(datum/reagents/reagents, max_transfer_volume=100, mob/user=null)
+/obj/machinery/chem_chute/proc/filtered_transfer(datum/reagents/reagents, max_transfer_volume=100, mob/user=null)
 	if (!istype(src.network))
 		user?.show_message(SPAN_ALERT("\The [src] is not hooked up to a fluid port!"))
 		return
@@ -132,17 +166,34 @@
 	if (!istype(reagents))
 		return
 
+	if (!src.emagged) // emag disables medical safety features
+		if (reagents.total_temperature > CHEM::MEDICAL::TEMPERATURE_MAX)
+			user?.show_message(SPAN_ALERT("The chemicals are rejected for being too hot!"))
+			playsound(src, 'sound/machines/buzz-two.ogg', 30)
+			return
+
+		if (reagents.total_temperature < T0C)
+			user?.show_message(SPAN_ALERT("The chemicals are rejected for being too cold!"))
+			playsound(src, 'sound/machines/buzz-two.ogg', 30)
+			return
+
 	var/total_transferred = 0
 	var/fulfilled_request = FALSE
 	var/list/network_allowlist = CHEM.MEDICAL.get_network_allowlist()
 
 	for (var/reagent_id in reagents.reagent_list)
-		if (reagent_id in network_allowlist)
+		if (src.emagged || (reagent_id in network_allowlist)) // emag disables medical safety features
 			var/transfer_amount = min(reagents.get_reagent_amount(reagent_id), max_transfer_volume-total_transferred)
 			total_transferred += transfer_amount
 			reagents.trans_to_direct(src.network.reagents, transfer_amount, reagent_id=reagent_id)
 			if (CHEM.MEDICAL.requested_reagents.Remove(reagent_id))
 				fulfilled_request = TRUE
+				if (isliving(user))
+					for(var/datum/objective/objective in user.mind?.objectives)
+						if (istype(objective, /datum/objective/crew/pharmacist/fulfilled_orders))
+							var/datum/objective/crew/pharmacist/fulfilled_orders/orders = objective
+							orders.total_fulfilled += transfer_amount
+
 			if (total_transferred > max_transfer_volume)
 				break
 
@@ -156,39 +207,44 @@
 	else
 		user?.show_message(SPAN_NOTICE("Nothing in this beaker is accepted by the machine!"))
 
-/obj/machinery/medchem_intake/proc/on_connect(obj/machinery/medchem_intake/self, obj/machinery/fluid_machinery/unary/node/fluid_port)
+/obj/machinery/chem_chute/proc/on_connect(obj/machinery/chem_chute/self, obj/machinery/fluid_machinery/unary/node/fluid_port)
 	self.network = fluid_port
 
-/obj/machinery/medchem_intake/proc/on_disconnect(obj/machinery/medchem_intake/self, obj/machinery/fluid_machinery/unary/node/fluid_port, turf/new_port_destination)
+/obj/machinery/chem_chute/proc/on_disconnect(obj/machinery/chem_chute/self, obj/machinery/fluid_machinery/unary/node/fluid_port, turf/new_port_destination)
 	self.network = null
 
-/obj/machinery/medchem_intake/process(mult)
+/obj/machinery/chem_chute/process(mult)
 	. = ..()
 	if (src.status & (NOPOWER|BROKEN))
 		return
 	if (src.barrel && src.network)
 		src.filtered_transfer(src.barrel.reagents)
 
-/obj/machinery/medchem_intake/proc/get_network_reagent_datum()
+/obj/machinery/chem_chute/proc/get_network_reagent_datum()
 	if (!src.network)
 		return null
 
 	var/list/valid_contents = list()
 
+	// actual reagents first
+	for (var/reagent_index in src.network.reagents.reagent_list)
+		var/datum/reagent/R = src.network.reagents.reagent_list[reagent_index]
+		if (R.id in CHEM.MEDICAL.get_network_allowlist())
+			valid_contents[reagent_index] = R
+
+	// then empty ones
 	for (var/reagent_id in CHEM.MEDICAL.get_network_allowlist())
-		var/datum/reagent/current_reagent  = src.network.reagents.reagent_list[reagent_id]
-		if (isnull(current_reagent))
-			current_reagent = reagents_cache[reagent_id]
-		valid_contents[reagent_id] = current_reagent
+		if (isnull(valid_contents[reagent_id]))
+			valid_contents[reagent_id] = reagents_cache[reagent_id]
 
 	// hack together a reagent holder that the global proc can process
-	var/datum/reagents/temp_holder = new(src.network.reagents.maximum_volume)
+	var/datum/reagents/temp_holder = new(maximum=src.network.reagents.maximum_volume)
 	temp_holder.total_volume = src.network.reagents.total_volume
 	temp_holder.total_temperature = src.network.reagents.total_temperature
 	temp_holder.reagent_list = valid_contents
 	return global.ui_describe_reagents_datum(temp_holder, "Fluid Network")
 
-/obj/machinery/medchem_intake/proc/try_attach_barrel(obj/reagent_dispensers/chemicalbarrel/new_barrel, mob/user)
+/obj/machinery/chem_chute/proc/try_attach_barrel(obj/reagent_dispensers/chemicalbarrel/new_barrel, mob/user)
 	if (src.status & (NOPOWER|BROKEN))
 		user?.show_text("[src] seems to be out of order.", "red")
 		return
@@ -230,7 +286,7 @@
 	global.tgui_process.update_uis(src)
 	src.UpdateIcon()
 
-/obj/machinery/medchem_intake/proc/remove_barrel(obj/reagent_dispensers/chemicalbarrel/old_barrel)
+/obj/machinery/chem_chute/proc/remove_barrel(obj/reagent_dispensers/chemicalbarrel/old_barrel)
 	if (old_barrel)
 		old_barrel.linked_machine = null
 		UnregisterSignal(old_barrel, COMSIG_MOVABLE_MOVED)
@@ -239,9 +295,9 @@
 	global.tgui_process.update_uis(src)
 	src.UpdateOverlays(null, "tube")
 
-/obj/item/electronics/frame/flatpack/medchem_intake
+/obj/item/electronics/frame/flatpack/chem_chute
 	name = "Dispensary Supply Chute Flatpack Frame"
-	desc = "An undeployed dispensary supply chute, looks like it could be deployed by using it in-hand."
-	store_type = /obj/machinery/medchem_intake
+	desc = "An undeployed dispensary supply chute, looks like it could be deployed by using it in-hand. Fluid intake port not included!"
+	store_type = /obj/machinery/chem_chute
 	viewstat = 2
 	secured = 2

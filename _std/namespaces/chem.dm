@@ -95,3 +95,5 @@ ADD_TO_NAMESPACE(CHEM, MEDICAL)(proc/get_network_allowlist())
 
 /// A list of reagents requested by medical dispensaries, to be fulfilled by medical chem chutes
 ADD_TO_NAMESPACE(CHEM, MEDICAL)(var/list/requested_reagents = list())
+
+ADD_TO_NAMESPACE(CHEM, MEDICAL)(var/const/TEMPERATURE_MAX = T0C + 40)

@@ -114,7 +114,7 @@ var/global/area/current_battle_spawn = null
 				qdel(machine)
 			if (/obj/machinery/vending/medical)
 				qdel(machine)
-			if (/obj/machinery/dispensary)
+			if (/obj/machinery/chem_vendor)
 				qdel(machine)
 			if (/obj/machinery/vending/port_a_nanomed)
 				qdel(machine)

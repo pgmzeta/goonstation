@@ -585,8 +585,8 @@ TYPEINFO(/obj/reagent_dispensers/watertank/fountain)
 			var/obj/machinery/chem_master/chem_master = over_object
 			chem_master.try_attach_barrel(src, usr)
 			return
-		if (istype(over_object, /obj/machinery/medchem_intake))
-			var/obj/machinery/medchem_intake/intake = over_object
+		if (istype(over_object, /obj/machinery/chem_chute))
+			var/obj/machinery/chem_chute/intake = over_object
 			intake.try_attach_barrel(src, usr)
 			return
 		..()
@@ -638,8 +638,8 @@ TYPEINFO(/obj/reagent_dispensers/watertank/fountain)
 		if (istype(src.linked_machine, /obj/machinery/chem_master))
 			var/obj/machinery/chem_master/chem_master = src.linked_machine
 			chem_master.eject_beaker(null)
-		else if (istype(src.linked_machine, /obj/machinery/medchem_intake))
-			var/obj/machinery/medchem_intake/intake = src.linked_machine
+		else if (istype(src.linked_machine, /obj/machinery/chem_chute))
+			var/obj/machinery/chem_chute/intake = src.linked_machine
 			intake.remove_barrel(src)
 		. = ..()
 

@@ -15,8 +15,9 @@
 		CONTENTS_GT(/obj/machinery/computer3/generic/med_data, 0),
 		CONTENTS_GT(/obj/machinery/recharger/defibrillator, 1),
 		CONTENTS_GT(/obj/machinery/phone, 0),
-		CONTENTS_GT(/obj/machinery/dispensary/medical, 1),
-		CONTENTS_GT(/obj/machinery/fluid_machinery/unary/input, 1),
+		CONTENTS_GT(/obj/machinery/chem_vendor/medical, 1),
+		CONTENTS_EQ(/obj/machinery/fluid_regulator/medical, 1),
+		CONTENTS_GT(/obj/machinery/fluid_machinery/unary/input, 2),
 		// Cryo Cells
 		CONTENTS_EQ(/obj/machinery/atmospherics/unary/cryo_cell, 2),
 		CONTENTS_EQ(/obj/machinery/portable_atmospherics/canister/oxygen, 1),
@@ -70,8 +71,9 @@
 		CONTENTS_GT(/obj/machinery/computer3/generic/med_data, 0),
 		CONTENTS_GT(/obj/machinery/recharger/defibrillator, 1),
 		CONTENTS_GT(/obj/machinery/phone, 0),
-		CONTENTS_GT(/obj/machinery/dispensary/medical, 0),
-		CONTENTS_GT(/obj/machinery/fluid_machinery/unary/input, 0),
+		CONTENTS_GT(/obj/machinery/chem_vendor/medical, 0),
+		CONTENTS_EQ(/obj/machinery/fluid_regulator/medical, 1),
+		CONTENTS_GT(/obj/machinery/fluid_machinery/unary/input, 1),
 		// Cryo Cells
 		CONTENTS_EQ(/obj/machinery/atmospherics/unary/cryo_cell, 2),
 		CONTENTS_EQ(/obj/machinery/portable_atmospherics/canister/oxygen, 1),

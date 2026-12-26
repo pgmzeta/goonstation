@@ -1993,14 +1993,13 @@ ABSTRACT_TYPE(/datum/supply_packs/complex)
 
 /datum/supply_packs/complex/medical_kit
 	name = "Medbay Reconstruction Kit (Locked \[Medical])"
-	desc = "x1 Defibrillator, x2 Hyposprays, x1 Medical Belt, x1 Dispensary Frame, 1x Dispensary Chute Frame, x1 Medical Fabricator Frame."
+	desc = "x1 Defibrillator, x2 Hyposprays, x1 Medical Belt, x1 Dispensary Frame, x1 Medical Fabricator Frame."
 	category = "Medical"
 	contains = list(/obj/item/robodefibrillator,
 					/obj/item/storage/belt/medical,
 					/obj/item/reagent_containers/hypospray = 2)
 	frames = list(/obj/machinery/manufacturer/medical,
-					/obj/machinery/dispensary/medical,
-					/obj/machinery/medchem_intake,
+					/obj/machinery/chem_vendor/medical,
 					)
 	cost = PAY::DOCTORATE*10
 	containertype = /obj/storage/secure/crate/medical
@@ -2117,6 +2116,28 @@ ABSTRACT_TYPE(/datum/supply_packs/complex)
 	containertype = /obj/storage/secure/crate/medical
 	containername = "Genetics Reconstruction Kit (Locked \[Genetics])"
 	access = access_medlab
+
+/datum/supply_packs/complex/pharmacy_kit
+	name = "Pharmacy Reconstruction Kit (Locked \[Pharmacy])"
+	desc = "x1 Beaker Box, x1 Spectroscopic Goggles, x1 Reagent Scanner, 1x Reagent Heater/Cooler Frame, 1x Glass Recycler Frame, 1x Dispensary Chute Flatpack Frame, 1x Fluid Regulator Flatpack Frame."
+	category = "Medical"
+	contains = list(
+		/obj/item/storage/box/beakerbox,
+		/obj/item/clothing/glasses/spectro,
+		/obj/item/device/reagentscanner
+	)
+	frames = list(
+		/obj/machinery/chem_heater/chemistry,
+		/obj/machinery/glass_recycler/chemistry
+	)
+	flatpack_frames = list(
+		/obj/machinery/chem_chute,
+		/obj/machinery/fluid_regulator/medical,
+	)
+	cost = PAY::DOCTORATE*10
+	containertype = /obj/storage/secure/crate/medical
+	containername = "Pharmacy Reconstruction Kit (Locked \[Pharmamcy])"
+	access = access_pharmacy
 
 /datum/supply_packs/complex/cloner_kit
 	name = "Cloning Reconstruction Kit (Locked \[Medical Equipment])"

@@ -4,7 +4,7 @@
 /turf/simulated/floor,
 /area/station/devzone)
 "bd" = (
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor,
 /area/station/devzone)
@@ -262,7 +262,7 @@
 /turf/simulated/floor/orangeblack/corner,
 /area/station/devzone)
 "Im" = (
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor,
 /area/station/devzone)

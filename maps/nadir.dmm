@@ -796,7 +796,7 @@
 /area/station/crew_quarters/cafeteria)
 "ari" = (
 /obj/machinery/fluid_machinery/unary/input,
-/obj/machinery/medchem_intake,
+/obj/machinery/fluid_regulator/medical,
 /turf/simulated/floor/plating,
 /area/station/medical/medbay/fluid_storage)
 "arE" = (
@@ -17887,7 +17887,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/blueblack{
 	dir = 4
 	},
@@ -21255,7 +21255,7 @@
 	icon_state = "0-4"
 	},
 /obj/machinery/fluid_machinery/unary/input,
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/redblack/corner,
 /area/station/medical/medbay/surgery)
 "jlB" = (
@@ -35163,7 +35163,7 @@
 /obj/decal/poster/wallsign/poster_ptoe{
 	pixel_y = 32
 	},
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor/orangeblack{
 	dir = 8
@@ -40011,7 +40011,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /turf/simulated/floor/purpleblack{
 	dir = 1
 	},
@@ -48046,8 +48046,8 @@
 "vmr" = (
 /obj/table/reinforced/chemistry/auto,
 /obj/machinery/firealarm/directional/north,
-/obj/machinery/glass_recycler{
-	pixel_y = 4
+/obj/machinery/glass_recycler/chemistry{
+	pixel_y = 5
 	},
 /obj/item/storage/box/beakerbox{
 	pixel_x = -3;

@@ -89,6 +89,7 @@ export enum ReagentIconState {
 }
 
 export enum SortMapId {
+  OrderAdded,
   VolumeDecending,
   VolumeAscending,
   AlphaAscending,
@@ -104,6 +105,12 @@ interface SortMapEntry {
 }
 
 export const reagentSortMap: SortMapEntry[] = [
+  {
+    id: SortMapId.OrderAdded,
+    icon: 'clock',
+    tooltip: 'Order Added',
+    compareFunction: () => 1,
+  },
   {
     id: SortMapId.VolumeDecending,
     icon: 'sort-amount-down',
@@ -682,13 +689,22 @@ const ReagentMedicalTooltipContents = (
 
 interface ReagentStorageListProps extends ReagentInfoProps {
   show_unavailable: BooleanLike;
+  show_unrequested: BooleanLike;
+  req_reagents: string[];
   chem_library: Record<string, string>; // static
 }
 
 export const ReagentStorageList = React.memo(
   (props: ReagentStorageListProps) => {
-    const { sort, renderButtons, chem_library, show_unavailable, ...rest } =
-      props;
+    const {
+      sort,
+      renderButtons,
+      req_reagents,
+      chem_library,
+      show_unavailable,
+      show_unrequested,
+      ...rest
+    } = props;
     const container = props.container ?? NoContainer;
     const { contents = [] } = container;
     const maybeSortedContents = sort ? [...contents].sort(sort) : contents;
@@ -704,7 +720,8 @@ export const ReagentStorageList = React.memo(
           <LabeledList>
             {maybeSortedContents?.map(
               (reagent: Reagent) =>
-                (reagent.volume > 0 || show_unavailable) && (
+                (reagent.volume > 0 || show_unavailable) &&
+                (show_unrequested || req_reagents.includes(reagent.id)) && (
                   <Tooltip
                     key={reagent.id}
                     content={

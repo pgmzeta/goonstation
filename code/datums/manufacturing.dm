@@ -1702,11 +1702,21 @@
 		"energy" = 10,
 	)
 
-/datum/manufacture/medchem_intake
+/datum/manufacture/chem_chute
 	name = "Dispensary Supply Chute Deployer"
 	category = MANUFACTURER::CATEGORY::MACHINERY
 	time = 20 SECONDS
-	item_outputs = list(/obj/item/electronics/frame/flatpack/medchem_intake)
+	item_outputs = list(/obj/item/electronics/frame/flatpack/chem_chute)
+	item_requirements = list(
+		"metal" = 15,
+		"crystal" = 5,
+	)
+
+/datum/manufacture/fluid_regulator
+	name = "Fluid Regulator Deployer"
+	category = MANUFACTURER::CATEGORY::MACHINERY
+	time = 20 SECONDS
+	item_outputs = list(/obj/item/electronics/frame/flatpack/fluid_regulator)
 	item_requirements = list(
 		"metal" = 15,
 		"crystal" = 5,

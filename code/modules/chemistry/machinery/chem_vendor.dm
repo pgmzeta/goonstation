@@ -1,9 +1,4 @@
-/*
-- chemical dispensary
-- dispensary supply chute
-*/
-
-// we have to keep these in sync by hand as we can't use defines with defines inside them for switch statements
+// keep these in sync by hand
 #define VEND_TABLET_VOLUME 10
 #define VEND_CHOICE_TABLET "Tablet (10u)"
 
@@ -22,9 +17,8 @@
 #define VEND_BOTTLE_VOLUME 30
 #define VEND_CHOICE_PLASTIC_BOTTLE "Bottle (30u)"
 
-
-ABSTRACT_TYPE(/obj/machinery/dispensary)
-/obj/machinery/dispensary
+ABSTRACT_TYPE(/obj/machinery/chem_vendor)
+/obj/machinery/chem_vendor
 	name = "chemical dispensary"
 	icon = 'icons/obj/medchem_vendor.dmi' // TODO: Generic vendor sprite
 	icon_state = "medchem-off"
@@ -32,6 +26,8 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	density = TRUE
 	anchored = ANCHORED
 	power_usage = 50
+	deconstruct_flags = DECON_SCREWDRIVER | DECON_WRENCH | DECON_CROWBAR | DECON_WELDER | DECON_WIRECUTTERS | DECON_MULTITOOL
+	flags = parent_type::flags | NOSPLASH
 
 	/// List of types we can refill
 	var/list/refill_type_list
@@ -54,7 +50,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	var/emagged = FALSE
 	var/fallen = FALSE // TODO: Add falling & broken behavior
 
-/obj/machinery/dispensary/New()
+/obj/machinery/chem_vendor/New()
 	. = ..()
 	START_TRACKING
 
@@ -67,9 +63,9 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	src.dispense_type_list = list()
 	src.reagents_allowed = list()
 
-	AddComponent(/datum/component/fluid_pipe_interface, PROC_REF(on_connect), PROC_REF(on_disconnect), null, TRUE)
+	AddComponent(/datum/component/fluid_pipe_interface, PROC_REF(on_fluid_pipe_connect), PROC_REF(on_fluid_pipe_disconnect), PROC_REF(on_fluid_pipe_process), TRUE)
 
-/obj/machinery/dispensary/disposing()
+/obj/machinery/chem_vendor/disposing()
 	if (src.beaker)
 		src.beaker.set_loc(src.loc)
 	src.beaker = null
@@ -77,11 +73,17 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	STOP_TRACKING
 	. = ..()
 
-/obj/machinery/dispensary/initialize()
+/obj/machinery/chem_vendor/initialize()
 	. = ..()
 	src.UpdateIcon()
 
-/obj/machinery/dispensary/attackby(obj/item/I, mob/user)
+/obj/machinery/chem_vendor/was_deconstructed_to_frame(mob/user)
+	. = ..()
+	if (src.beaker)
+		src.beaker.set_loc(src.loc)
+		src.beaker = null
+
+/obj/machinery/chem_vendor/attackby(obj/item/I, mob/user)
 	src.remove_distant_beaker()
 	src.add_fingerprint(user)
 
@@ -93,17 +95,21 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		return
 	return ..()
 
-/obj/machinery/dispensary/proc/on_connect(obj/machinery/dispensary/self, obj/machinery/fluid_machinery/unary/node/fluid_port)
+/obj/machinery/chem_vendor/proc/on_fluid_pipe_connect(obj/machinery/chem_vendor/self, obj/machinery/fluid_machinery/unary/node/fluid_port)
 	self.network = fluid_port
 
-/obj/machinery/dispensary/proc/on_disconnect(obj/machinery/dispensary/self, obj/machinery/fluid_machinery/unary/node/fluid_port, turf/new_port_destination)
+/obj/machinery/chem_vendor/proc/on_fluid_pipe_disconnect(obj/machinery/chem_vendor/self, obj/machinery/fluid_machinery/unary/node/fluid_port, turf/new_port_destination)
 	self.network = null
 
-/obj/machinery/dispensary/process(mult)
-	. = ..()
-	src.UpdateIcon() // TODO: Tie to network reagent updates instead
+/obj/machinery/chem_vendor/proc/on_fluid_pipe_process(obj/machinery/chem_vendor/self, obj/machinery/fluid_machinery/unary/node/fluid_port, mult)
+	if (src.status & (BROKEN | NOPOWER))
+		return
+	if (!src.network)
+		return
 
-/obj/machinery/dispensary/power_change()
+	src.UpdateIcon() // TODO: change to update on reagent change instead
+
+/obj/machinery/chem_vendor/power_change()
 	if(src.powered())
 		src.status &= ~NOPOWER
 		src.UpdateIcon()
@@ -112,9 +118,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		SPAWN(rand(0, 15))
 			src.UpdateIcon()
 
-/obj/machinery/dispensary/update_icon(...)
-	. = ..()
-
+/obj/machinery/chem_vendor/update_icon()
 	if (src.fallen)
 		src.UpdateOverlays(null, "fill_image")
 		light.disable()
@@ -151,25 +155,26 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 				src.UpdateOverlays(null, "fill_image")
 				light.disable()
 
-/obj/machinery/dispensary/has_access_requirements()
+/obj/machinery/chem_vendor/has_access_requirements()
 	if (src.emagged)
-		return 0
+		return FALSE
 	. = ..()
 
-/obj/machinery/dispensary/emag_act(mob/user, obj/item/card/emag/E)
+/obj/machinery/chem_vendor/emag_act(mob/user, obj/item/card/emag/E)
 	if (src.emagged)
-		user?.show_message(SPAN_NOTICE("\The [src] is already emagged!"))
+		user?.show_message(SPAN_NOTICE("The access and safety locks on \the [src] are already fried!"))
 		return
 	logTheThing(LOG_STATION, src, "is emagged by [user] at [log_loc(src)].")
-	user?.show_message(SPAN_NOTICE("You slide \the [E] across [src], breaking its access locks."))
+	user?.show_message(SPAN_NOTICE("You slide \the [E] across \the [src], breaking the access and safety locks."))
 	src.emagged = TRUE
 
-/obj/machinery/dispensary/demag(mob/user)
-	if (src.emagged)
-		src.emagged = FALSE
+/obj/machinery/chem_vendor/demag(mob/user)
+	if (!src.emagged)
+		return
+	src.emagged = FALSE
 
 /// Checks if we will accept the given item. Returns TRUE if the item can be inserted, and FALSE if it should not.
-/obj/machinery/dispensary/proc/accepts_item(obj/item/I, mob/user)
+/obj/machinery/chem_vendor/proc/accepts_item(obj/item/I, mob/user)
 	if (status & (NOPOWER|BROKEN))
 		return FALSE
 	for (var/refillable_type in src.refill_type_list)
@@ -186,7 +191,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	return FALSE
 
 /// Attempt to insert a container
-/obj/machinery/dispensary/proc/tryInsert(obj/item/I, mob/user)
+/obj/machinery/chem_vendor/proc/tryInsert(obj/item/I, mob/user)
 	if(!src.accepts_item(I, user)) // safeT
 		return
 
@@ -203,7 +208,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		return
 
 /// Attempt to dispense a consumable item
-/obj/machinery/dispensary/proc/tryDispense(reagent_id, chosen_vendtype, mob/user)
+/obj/machinery/chem_vendor/proc/tryDispense(reagent_id, chosen_vendtype, mob/user)
 	if (!src.network)
 		return
 
@@ -211,9 +216,21 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	if (!R)
 		return
 
+	if (!src.emagged)
+		if (src.network.reagents.total_temperature > CHEM::MEDICAL::TEMPERATURE_MAX)
+			user?.show_message(SPAN_ALERT("Chemical network temperature too high! Unable to dispense!"))
+			playsound(src, 'sound/machines/buzz-two.ogg', 30)
+			return
+
+		if (src.network.reagents.total_temperature < T0C)
+			user?.show_message(SPAN_ALERT("Chemical network temperature too low! Unable to dispense!"))
+			playsound(src, 'sound/machines/buzz-two.ogg', 30)
+			return
+
 	var/obj/item/dispensed
 	var/reagent_name = global.reagent_id_to_name(reagent_id)
 
+	// TODO: limit
 	switch(chosen_vendtype)
 		if (VEND_CHOICE_TABLET)
 			var/obj/item/reagent_containers/pill/pill = new(src)
@@ -271,7 +288,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		dispensed.set_loc(get_turf(src))
 
 /// removes the current glassware from the chem dispensary
-/obj/machinery/dispensary/proc/remove_glassware(mob/user=null)
+/obj/machinery/chem_vendor/proc/remove_glassware(mob/user=null)
 	if (user)
 		if (src.beaker && !src.beaker.cant_drop)
 			user.put_in_hand_or_drop(src.beaker)
@@ -283,7 +300,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		src.beaker = null
 
 /// Proc for adding a beaker to a dispenser (`user` optional though necessary if one exists).
-/obj/machinery/dispensary/proc/add_glassware(obj/item/reagent_containers/container, mob/user=null)
+/obj/machinery/chem_vendor/proc/add_glassware(obj/item/reagent_containers/container, mob/user=null)
 	if(QDELETED(container))
 		return
 
@@ -312,7 +329,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	if (user)
 		src.ui_interact(user)
 
-/obj/machinery/dispensary/ui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/chem_vendor/ui_interact(mob/user, datum/tgui/ui)
 	src.remove_distant_beaker()
 	if (src.beaker)
 		SEND_SIGNAL(src.beaker.reagents, COMSIG_REAGENTS_ANALYZED, user)
@@ -322,7 +339,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		ui = new(user, src, "ChemVendor", capitalize_each_word(src.name))
 		ui.open()
 
-/obj/machinery/dispensary/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+/obj/machinery/chem_vendor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if (.)
 		return .
@@ -355,48 +372,60 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 			if (!R) // asked for a reagent that doesn't exist
 				ui.user?.show_message("No matching reagent in fluid network.")
 				return
-			var/chosen_volume = 0
-			if (!isnull(params["volume"]))
-				chosen_volume = clamp(params["volume"], 1, 200)
-			if (!chosen_volume)
-				ui.user?.show_message("Please select the amount to transfer.")
-				return
 			if (!src.beaker)
 				ui.user?.show_message("Please insert a container to refill.")
 				return
+			var/chosen_volume = 0
+			if (!isnull(params["volume"]))
+				chosen_volume = clamp(params["volume"], 1, src.beaker.reagents.maximum_volume)
 
-			// do not fill containers with reagents that will be filtered out immediately
-			// handles filling emagged hypos etc.
-			var/illegal_transfer = FALSE
-			switch(src.beaker.type)
-				if (/obj/item/reagent_containers/mender)
-					var/obj/item/reagent_containers/mender/mender = src.beaker
-					if (!mender.tampered)
-						if (!mender.whitelist.Find(chosen_reagent))
-							illegal_transfer = TRUE
-
-				if (/obj/item/reagent_containers/hypospray)
-					var/obj/item/reagent_containers/hypospray/hypospray = src.beaker
-					if (hypospray.safe)
-						if (!hypospray.whitelist.Find(chosen_reagent))
-							illegal_transfer = TRUE
-
-				if (/obj/item/reagent_containers/injector_filler)
-					var/obj/item/reagent_containers/injector_filler/injector_filler = src.beaker
-					if (injector_filler.safe)
-						if (!injector_filler.whitelist.Find(chosen_reagent))
-							illegal_transfer = TRUE
-
-				if (/obj/item/reagent_containers/mender_refill_cartridge)
-					var/obj/item/reagent_containers/mender_refill_cartridge/mender_refill = src.beaker
-					if (!mender_refill.whitelist.Find(chosen_reagent))
-						illegal_transfer = TRUE
-
-			if (illegal_transfer)
-				ui.user?.show_message(SPAN_ALERT("Unable to fill [src.beaker] with [global.reagent_id_to_name(chosen_reagent)] as it is not allowed."))
+			if (!chosen_volume)
+				ui.user?.show_message("Please select the amount to transfer.")
 				return
 
+			if (!src.emagged) // emagged machines skip all safety features
+				// do not add reagents that will be immediately purged in the target container
+				// whitelists on target objects can be changed via emag, so we have to check this specific container
+				var/illegal_transfer = FALSE
+				switch(src.beaker.type)
+					if (/obj/item/reagent_containers/mender)
+						var/obj/item/reagent_containers/mender/mender = src.beaker
+						if (!mender.tampered)
+							if (!mender.whitelist.Find(chosen_reagent))
+								illegal_transfer = TRUE
+
+					if (/obj/item/reagent_containers/hypospray)
+						var/obj/item/reagent_containers/hypospray/hypospray = src.beaker
+						if (hypospray.safe)
+							if (!hypospray.whitelist.Find(chosen_reagent))
+								illegal_transfer = TRUE
+
+					if (/obj/item/reagent_containers/injector_filler)
+						var/obj/item/reagent_containers/injector_filler/injector_filler = src.beaker
+						if (injector_filler.safe)
+							if (!injector_filler.whitelist.Find(chosen_reagent))
+								illegal_transfer = TRUE
+
+					if (/obj/item/reagent_containers/mender_refill_cartridge)
+						var/obj/item/reagent_containers/mender_refill_cartridge/mender_refill = src.beaker
+						if (!mender_refill.whitelist.Find(chosen_reagent))
+							illegal_transfer = TRUE
+
+				if (illegal_transfer)
+					ui.user?.show_message(SPAN_ALERT("Unable to fill [src.beaker] with [global.reagent_id_to_name(chosen_reagent)] as it is not allowed."))
+					return
+
+				if (src.network.reagents.total_temperature > CHEM::MEDICAL::TEMPERATURE_MAX)
+					ui.user?.show_message(SPAN_ALERT("Chemical network temperature too high! Unable to dispense!"))
+					return
+
+				if (src.network.reagents.total_temperature < T0C)
+					ui.user?.show_message(SPAN_ALERT("Chemical network temperature too low! Unable to dispense!"))
+					return
+
 			chosen_volume = min(chosen_volume, src.beaker.reagents.maximum_volume - src.beaker.reagents.total_volume)
+			if (chosen_volume < CHEM_EPSILON)
+				return
 
 			switch (chosen_volume)
 				if (1 to 50)
@@ -420,16 +449,19 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 			if (!R) // asked for a reagent that doesn't exist
 				ui.user.show_message("No matching reagent in fluid network.")
 				return
-			if (!ON_COOLDOWN(src, "vend_\ref[ui.user]", 5 MILLI SECONDS))
-				var/chosen_vendtype = params["vend_type"]
-				if (!chosen_vendtype || chosen_vendtype == "")
-					ui.user.show_message("Please select a vending type.")
-					return
-				if (!(chosen_vendtype in src.dispense_type_list))
-					ui.user.show_message("Your chosen output type is not in the dispensed type allowed list.")
-					return
+
+			var/chosen_vendtype = params["vend_type"]
+			if (!chosen_vendtype || chosen_vendtype == "")
+				ui.user.show_message("Please select a vending type.")
+				return
+			if (!(chosen_vendtype in src.dispense_type_list))
+				ui.user.show_message("Your chosen output type is not in the dispensed type allowed list.")
+				return
+
+			if (!ON_COOLDOWN(src, "vend_\ref[ui.user]", 1 SECOND))
 				src.tryDispense(chosen_reagent, chosen_vendtype, ui.user)
 				return TRUE
+
 			return
 
 		if ("request")
@@ -439,15 +471,15 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 				CHEM.MEDICAL.requested_reagents -= params["reagent_id"]
 			else
 				CHEM.MEDICAL.requested_reagents |= params["reagent_id"]
-			for_by_tcl(medchem_intake, /obj/machinery/medchem_intake)
-				medchem_intake.UpdateIcon()
+			for_by_tcl(chem_chute, /obj/machinery/chem_chute)
+				chem_chute.UpdateIcon()
 
 			ui.send_update(list(
 				"req_reagents" = CHEM.MEDICAL.requested_reagents
 			))
 			return TRUE
 
-/obj/machinery/dispensary/ui_static_data(mob/user)
+/obj/machinery/chem_vendor/ui_static_data(mob/user)
 	. = list()
 	.["chem_library"] = list()
 	for (var/reagent_id in src.reagents_allowed)
@@ -489,74 +521,48 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	for (var/refillable_type in src.refill_type_list)
 		.["valid_containers"] += refillable_type:name // a
 
-/obj/machinery/dispensary/ui_data(action, list/params, datum/tgui/ui, datum/ui_state/state)
+/obj/machinery/chem_vendor/ui_data(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = list()
 	.["container"] = global.ui_describe_reagents(src.beaker, show_overdose=TRUE)
 	.["network"] = src.get_network_reagent_datum()
 	.["req_reagents"] = CHEM.MEDICAL.requested_reagents
 
-/obj/machinery/dispensary/ui_status(mob/user, datum/ui_state/state)
+/obj/machinery/chem_vendor/ui_status(mob/user, datum/ui_state/state)
 	. = ..()
 	. = min(.,
 	 tgui_access_state.can_use_topic(src, user),
 	)
 
-/obj/machinery/dispensary/ui_close(mob/user)
+/obj/machinery/chem_vendor/ui_close(mob/user)
 	. = ..()
 	if(src.beaker?.loc != src)
 		src.remove_distant_beaker(force = TRUE)
 
-/obj/machinery/dispensary/ex_act(severity)
-	switch(severity)
-		if(1)
-			qdel(src)
-			return
-		if(2)
-			if (prob(50))
-				qdel(src)
-				return
-			if (prob(50))
-				SPAWN(0)
-					src.set_broken()
-					return
-				return
-			if (prob(50))
-				SPAWN(0)
-					src.fall()
-					return
-				return
-		if(3)
-			if (prob(25))
-				SPAWN(0)
-					src.set_broken()
-					return
-				return
-			if (prob(25))
-				SPAWN(0)
-					src.fall()
-					return
-/obj/machinery/dispensary/proc/fall()
-
-/obj/machinery/dispensary/proc/get_network_reagent_datum()
+/obj/machinery/chem_vendor/proc/get_network_reagent_datum()
 	if (!src.network)
 		return null
 
 	var/list/valid_contents = list()
 
+	// actual reagents first
+	for (var/reagent_index in src.network.reagents.reagent_list)
+		var/datum/reagent/R = src.network.reagents.reagent_list[reagent_index]
+		if (R.id in src.reagents_allowed)
+			valid_contents[reagent_index] = R
+
+	// then empty ones
 	for (var/reagent_id in CHEM.MEDICAL.get_network_allowlist())
-		var/datum/reagent/current_reagent  = src.network.reagents.reagent_list[reagent_id]
-		if (isnull(current_reagent))
-			current_reagent = reagents_cache[reagent_id]
-		valid_contents[reagent_id] = current_reagent
+		if (isnull(valid_contents[reagent_id]))
+			valid_contents[reagent_id] = reagents_cache[reagent_id]
 
 	// hack together a reagent holder that the global proc can process
-	var/datum/reagents/temp_holder = new(src.network.reagents.maximum_volume)
+	var/datum/reagents/temp_holder = new(maximum=src.network.reagents.maximum_volume)
 	temp_holder.total_volume = src.network.reagents.total_volume
 	temp_holder.total_temperature = src.network.reagents.total_temperature
 	temp_holder.reagent_list = valid_contents
 	return global.ui_describe_reagents_datum(temp_holder, "Fluid Network", show_overdose = TRUE)
 
-/obj/machinery/dispensary/proc/remove_distant_beaker(force = FALSE)
+/obj/machinery/chem_vendor/proc/remove_distant_beaker(force = FALSE)
 	// borgs and people with item arms don't insert the beaker into the machine itself
 	// but whenever something would happen to the dispenser and the beaker is far it should disappear
 
@@ -566,8 +572,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 		src.UpdateIcon()
 
 
-// TODO: Add to medbay cargo kit!
-/obj/machinery/dispensary/medical
+/obj/machinery/chem_vendor/medical
 	name = "medical auto-dispensary"
 	desc = "An ID-selective dispenser for medical chemicals."
 	icon_state = "medchem"
@@ -579,7 +584,7 @@ ABSTRACT_TYPE(/obj/machinery/dispensary)
 	var/static/list/medical_refill_type_list
 
 
-/obj/machinery/dispensary/medical/New()
+/obj/machinery/chem_vendor/medical/New()
 	. = ..()
 	src.fill_image = image(src.icon, "medchem-0", -1)
 	src.fill_image.plane = PLANE_ABOVE_LIGHTING

@@ -118,7 +118,7 @@ proc/chem_helmet_check(mob/living/carbon/human/H, var/what_liquid="hot")
 
 	///This is what you use to change the temp of a reagent holder.
 	///Do not manually change the reagent unless you know what youre doing.
-	proc/temperature_reagents(exposed_temperature, exposed_volume = 100, exposed_heat_capacity = 100, change_cap = 15, change_min = 0.0000001,loud = 0, cannot_be_cooled = FALSE)
+	proc/temperature_reagents(exposed_temperature, exposed_volume = 100, exposed_heat_capacity = 100, change_cap = 15, change_min = 0.0000001,loud = 0, cannot_be_cooled = FALSE, do_reaction=TRUE)
 		if (!src.can_be_heated)
 			return
 		last_temp = total_temperature
@@ -162,9 +162,10 @@ proc/chem_helmet_check(mob/living/carbon/human/H, var/what_liquid="hot")
 
 		update_total()
 
-		temperature_react()
+		if (do_reaction)
+			temperature_react()
 
-		handle_reactions()
+			handle_reactions()
 
 	/// Removes a certain amount of reagents, prorated by their current volume. Returns the amount removed.
 	/// This simulates pouring fluids, and thus will often not completely remove any one reagent until the total volume approaches 0.
@@ -1291,6 +1292,8 @@ proc/chem_helmet_check(mob/living/carbon/human/H, var/what_liquid="hot")
 				var/datum/bioHolder/BH = B.data
 				if (BH.Uid)
 					scan.add_text("[BH.Uid] (Reagents)", FORENSIC_HEADER_DNA)
+
+
 
 ///////////////////////////////////////////////////////////////////////////////////
 

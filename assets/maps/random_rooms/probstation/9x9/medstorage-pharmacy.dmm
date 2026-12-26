@@ -313,7 +313,7 @@
 	icon_state = "0-2"
 	},
 /obj/machinery/power/apc/autoname_north,
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor/white/checker,
 /area/station/medical/medbay/surgery/storage)
@@ -332,7 +332,7 @@
 /turf/simulated/floor/orange/checker,
 /area/station/medical/medbay/pharmacy)
 "CJ" = (
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor/orange/checker,
 /area/station/medical/medbay/pharmacy)

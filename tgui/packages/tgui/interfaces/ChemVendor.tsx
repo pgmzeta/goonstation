@@ -137,9 +137,7 @@ const FillTab = () => {
                     )
                   }
                 >
-                  {!container
-                    ? `Insert Container`
-                    : `Eject ${container.name} (${container.totalVolume}/${container.maxVolume})`}
+                  {!container ? `Insert Container` : `Eject ${container.name}`}
                 </Button>
               </Stack.Item>
               <Stack.Item grow>
@@ -150,7 +148,6 @@ const FillTab = () => {
                     minValue={1}
                     maxValue={container ? container.maxVolume : 1}
                     stepAmount={5}
-                    nudgeAmount={1}
                     step={1}
                     onChange={(value) => setFillVolume(value)}
                   />
@@ -158,7 +155,7 @@ const FillTab = () => {
               </Stack.Item>
             </Stack>
           }
-          minHeight={11}
+          minHeight={10}
         >
           {!!container && (
             <Stack vertical>
@@ -177,15 +174,16 @@ const FillTab = () => {
           scrollable
           buttons={
             <Box>
-              <Box inline pr={4}>
+              <Box inline mr={0.7}>
                 <Button
-                  tooltip="Show Unavailable"
-                  selected={showUnavailable}
-                  icon="droplet-slash"
+                  tooltip="Filter Available Only"
+                  color={showUnavailable ? '' : 'bad'}
                   onClick={() => {
                     setShowUnavailable(!showUnavailable);
                   }}
-                />
+                >
+                  <Icon name={showUnavailable ? 'droplet' : 'droplet-slash'} />
+                </Button>
               </Box>
               <Box inline>
                 <Tabs align="center">
@@ -241,7 +239,7 @@ const DispenseTab = () => {
   return (
     <Stack vertical fill>
       <Stack.Item>
-        <Section title="Select Product Type" minHeight={11} buttons>
+        <Section title="Select Product Type" minHeight={10}>
           <Stack vertical fill>
             <Stack.Item>
               <Stack wrap>
@@ -275,15 +273,16 @@ const DispenseTab = () => {
           scrollable
           buttons={
             <Box>
-              <Box inline pr={4}>
+              <Box inline mr={0.7}>
                 <Button
-                  tooltip="Show Unavailable"
-                  selected={showUnavailable}
-                  icon="droplet-slash"
+                  tooltip="Filter Available Only"
+                  color={showUnavailable ? '' : 'bad'}
                   onClick={() => {
                     setShowUnavailable(!showUnavailable);
                   }}
-                />
+                >
+                  <Icon name={showUnavailable ? 'droplet' : 'droplet-slash'} />
+                </Button>
               </Box>
               <Box inline>
                 <Tabs align="center">
@@ -325,6 +324,7 @@ const StorageTab = () => {
   const { network, req_reagents, chem_library } = data;
 
   const [sort, setSort] = useState(SortMapId.VolumeDecending);
+  const [showUnrequested, setShowUnrequested] = useState<BooleanLike>(true);
   const [showUnavailable, setShowUnavailable] = useState<BooleanLike>(true);
 
   return (
@@ -333,15 +333,28 @@ const StorageTab = () => {
       fill
       buttons={
         <Box>
-          <Box inline pr={4}>
+          <Box inline mr={0.7}>
             <Button
-              tooltip="Show Unavailable"
-              selected={showUnavailable}
-              icon="droplet-slash"
+              tooltip="Filter Available Only"
+              color={showUnavailable ? '' : 'bad'}
               onClick={() => {
                 setShowUnavailable(!showUnavailable);
               }}
-            />
+            >
+              <Icon name={showUnavailable ? 'droplet' : 'droplet-slash'} />
+            </Button>
+            <Button
+              tooltip="Filter Requested Only"
+              color={showUnrequested ? '' : 'bad'}
+              onClick={() => {
+                setShowUnrequested(!showUnrequested);
+              }}
+            >
+              <Icon
+                name={showUnrequested ? 'comment' : 'comment-medical'}
+                fontWeight={showUnrequested ? 400 : 700}
+              />
+            </Button>
           </Box>
           <Box inline>
             <Tabs>
@@ -365,6 +378,8 @@ const StorageTab = () => {
         sort={reagentSortMap[sort].compareFunction}
         container={network}
         chem_library={chem_library}
+        req_reagents={req_reagents}
+        show_unrequested={showUnrequested}
         show_unavailable={showUnavailable}
         renderButtons={(reagent: Reagent) => (
           <Button

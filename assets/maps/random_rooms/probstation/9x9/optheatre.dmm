@@ -1,6 +1,6 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "a" = (
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},

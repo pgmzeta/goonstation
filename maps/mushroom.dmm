@@ -4154,7 +4154,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/bluewhite{
 	dir = 1
 	},
@@ -10677,7 +10677,7 @@
 /obj/cable{
 	icon_state = "4-8"
 	},
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
@@ -23020,13 +23020,10 @@
 /area/station/com_dish/auxdish)
 "nrG" = (
 /obj/table/reinforced/chemistry/auto,
-/obj/item/storage/box/beakerbox,
 /obj/item/reagent_containers/dropper,
 /obj/item/clothing/glasses/spectro,
 /obj/item/reagent_containers/dropper/mechanical,
-/obj/item/storage/box/beakerbox,
 /obj/machinery/light/incandescent,
-/obj/machinery/chem_shaker/large,
 /turf/simulated/floor/orangeblack,
 /area/station/medical/medbay/pharmacy)
 "nrZ" = (
@@ -24709,9 +24706,14 @@
 /area/station/science/chemistry)
 "oya" = (
 /obj/table/reinforced/chemistry/auto,
-/obj/machinery/glass_recycler{
-	glass_amt = 5;
-	pixel_y = 4
+/obj/machinery/glass_recycler/chemistry{
+	pixel_y = 5
+	},
+/obj/item/storage/box/beakerbox{
+	pixel_x = -3
+	},
+/obj/item/storage/box/beakerbox{
+	pixel_x = 4
 	},
 /turf/simulated/floor/orangeblack,
 /area/station/medical/medbay/pharmacy)
@@ -24756,7 +24758,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/redwhite{
 	dir = 1
 	},
@@ -31729,8 +31731,8 @@
 	},
 /area/station/janitor/supply)
 "sLf" = (
-/obj/machinery/medchem_intake,
 /obj/machinery/fluid_machinery/unary/input,
+/obj/machinery/fluid_regulator/medical,
 /turf/simulated/floor/plating,
 /area/station/medical/medbay/fluid_storage)
 "sLl" = (
@@ -35112,7 +35114,7 @@
 /obj/machinery/light/incandescent{
 	dir = 1
 	},
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input,
 /turf/simulated/floor/white,
 /area/station/science/chemistry)

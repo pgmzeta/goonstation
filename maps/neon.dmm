@@ -19922,7 +19922,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 8
 	},
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/bluewhite{
 	dir = 1
 	},
@@ -20251,7 +20251,7 @@
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 4
 	},
-/obj/machinery/dispensary/medical,
+/obj/machinery/chem_vendor/medical,
 /turf/simulated/floor/bluewhite{
 	dir = 9
 	},
@@ -30860,7 +30860,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/south)
 "vxl" = (
-/obj/machinery/medchem_intake,
+/obj/machinery/chem_chute,
 /obj/machinery/fluid_machinery/unary/input{
 	dir = 8
 	},
@@ -31654,14 +31654,13 @@
 /area/station/chapel/office)
 "vWD" = (
 /obj/table/reinforced/chemistry/auto,
+/obj/machinery/glass_recycler/chemistry{
+	pixel_y = 5
+	},
 /obj/item/reagent_containers/dropper,
 /obj/item/clothing/gloves/latex,
 /obj/item/clothing/glasses/spectro{
 	pixel_y = -3
-	},
-/obj/machinery/glass_recycler{
-	pixel_y = 9;
-	pixel_x = -1
 	},
 /turf/simulated/floor/orange/checker{
 	dir = 1
@@ -33540,7 +33539,7 @@
 /obj/machinery/light/small/sticky/frostedred,
 /obj/machinery/light_switch/directional/east,
 /obj/machinery/fluid_machinery/unary/input,
-/obj/machinery/medchem_intake,
+/obj/machinery/fluid_regulator/medical,
 /turf/simulated/floor/plating,
 /area/station/medical/medbay/fluid_storage)
 "xjI" = (
