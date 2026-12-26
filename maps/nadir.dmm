@@ -23348,6 +23348,15 @@
 	dir = 10
 	},
 /area/station/crew_quarters/market)
+"khL" = (
+/obj/machinery/light/small,
+/obj/machinery/computer/television,
+/obj/item/clothing/head/fedora{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/simulated/floor/wood/two,
+/area/station/security/detectives_office)
 "kiz" = (
 /obj/cable{
 	icon_state = "4-8"
@@ -23773,15 +23782,6 @@
 /obj/landmark/start/job/assistant,
 /turf/simulated/floor/black/side,
 /area/station/hallway/primary/northeast)
-"kqt" = (
-/obj/machinery/recharge_station,
-/obj/machinery/light/small{
-	dir = 8;
-	pixel_x = -12
-	},
-/mob/living/silicon/hivebot/eyebot,
-/turf/simulated/floor/circuit,
-/area/station/turret_protected/ai)
 "kqw" = (
 /obj/decal/poster/wallsign/hazard_rad{
 	pixel_x = -4
@@ -26218,6 +26218,14 @@
 /area/station/hallway/secondary/construction{
 	name = "The Warrens"
 	})
+"lrx" = (
+/obj/machinery/light/small{
+	dir = 4;
+	pixel_x = 12
+	},
+/obj/mapping_helper/mob_spawn/ai_eye,
+/turf/simulated/floor/circuit,
+/area/station/turret_protected/ai)
 "lrN" = (
 /obj/cable{
 	icon_state = "1-2"
@@ -30529,6 +30537,14 @@
 	dir = 1
 	},
 /area/station/engine/elect)
+"nmm" = (
+/obj/machinery/light/small{
+	dir = 8;
+	pixel_x = -12
+	},
+/obj/mapping_helper/mob_spawn/ai_eye,
+/turf/simulated/floor/circuit,
+/area/station/turret_protected/ai)
 "nmv" = (
 /obj/cable{
 	icon_state = "4-8"
@@ -42567,15 +42583,6 @@
 	},
 /turf/simulated/floor/grass,
 /area/station/medical/dome)
-"sOh" = (
-/obj/machinery/recharge_station,
-/obj/machinery/light/small{
-	dir = 4;
-	pixel_x = 12
-	},
-/mob/living/silicon/hivebot/eyebot,
-/turf/simulated/floor/circuit,
-/area/station/turret_protected/ai)
 "sOz" = (
 /obj/mapping_helper/wingrille_spawn/auto/reinforced,
 /obj/window_blinds/cog2/right,
@@ -51523,15 +51530,6 @@
 /obj/machinery/drainage,
 /turf/simulated/floor/sanitary,
 /area/station/medical/head)
-"wQW" = (
-/obj/machinery/light/small,
-/obj/machinery/computer/television,
-/obj/item/clothing/head/fedora{
-	pixel_x = 0;
-	pixel_y = 6
-	},
-/turf/simulated/floor/wood/two,
-/area/station/security/detectives_office)
 "wQX" = (
 /obj/cable{
 	icon_state = "4-8"
@@ -87338,7 +87336,7 @@ lZN
 lCU
 glZ
 vBe
-wQW
+khL
 mKo
 nEn
 qov
@@ -106295,7 +106293,7 @@ wBN
 wBN
 wBN
 mIG
-kqt
+nmm
 shf
 hkq
 cGX
@@ -106899,7 +106897,7 @@ wBN
 wBN
 wBN
 mIG
-sOh
+lrx
 shf
 dLd
 cHW

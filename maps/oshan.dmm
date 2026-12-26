@@ -7409,25 +7409,12 @@
 	},
 /turf/simulated/floor/black,
 /area/station/turret_protected/ai)
-"aMx" = (
-/obj/machinery/light/incandescent/greenish,
-/mob/living/silicon/hivebot/eyebot,
-/turf/simulated/floor/circuit,
-/area/station/turret_protected/ai)
 "aMy" = (
 /obj/machinery/turret,
 /obj/decal/tile_edge/stripe/extra_big{
 	dir = 8;
 	icon_state = "xtra_bigstripe-edge2"
 	},
-/turf/simulated/floor/black,
-/area/station/turret_protected/ai)
-"aMA" = (
-/obj/decal/tile_edge/stripe{
-	dir = 6;
-	icon_state = "delivery2"
-	},
-/obj/machinery/recharge_station,
 /turf/simulated/floor/black,
 /area/station/turret_protected/ai)
 "aMB" = (
@@ -25938,6 +25925,11 @@
 /obj/disposalpipe/segment,
 /turf/simulated/floor/black,
 /area/station/medical/robotics)
+"esd" = (
+/obj/filing_cabinet,
+/obj/noticeboard/persistent/detectives_office/directional/east,
+/turf/simulated/floor/carpet/grime,
+/area/station/security/detectives_office)
 "eso" = (
 /obj/landmark/gps_waypoint,
 /obj/disposalpipe/segment/mail/bent/south,
@@ -31376,6 +31368,14 @@
 	},
 /turf/simulated/floor/red,
 /area/station/security/main)
+"ivP" = (
+/obj/decal/tile_edge/stripe{
+	dir = 6;
+	icon_state = "delivery2"
+	},
+/obj/mapping_helper/mob_spawn/ai_eye,
+/turf/simulated/floor/black,
+/area/station/turret_protected/ai)
 "iwc" = (
 /obj/machinery/atmospherics/pipe/simple/heat_exchanging,
 /turf/simulated/floor/wood,
@@ -31726,6 +31726,17 @@
 	},
 /turf/simulated/floor/grass,
 /area/spacehabitat/owlery)
+"iJJ" = (
+/obj/decal/tile_edge/stripe{
+	dir = 6;
+	icon_state = "delivery2"
+	},
+/obj/machinery/camera/directional/east{
+	pixel_y = -10
+	},
+/obj/mapping_helper/mob_spawn/ai_eye,
+/turf/simulated/floor/black,
+/area/station/turret_protected/ai)
 "iKJ" = (
 /obj/machinery/light/incandescent/netural{
 	dir = 1
@@ -32015,6 +32026,10 @@
 	},
 /turf/simulated/floor,
 /area/station/hallway/secondary/exit)
+"iUs" = (
+/obj/machinery/light/incandescent/greenish,
+/turf/simulated/floor/circuit,
+/area/station/turret_protected/ai)
 "iUv" = (
 /obj/mapping_helper/wingrille_spawn/auto,
 /turf/simulated/floor,
@@ -37912,24 +37927,6 @@
 /obj/mapping_helper/wingrille_spawn/auto,
 /turf/simulated/floor/plating,
 /area/station/hallway/primary/west)
-"nga" = (
-/obj/table/wood/round,
-/obj/item/decoration/ashtray{
-	butts = 5;
-	name = "grubby old ashtray";
-	pixel_x = 0;
-	pixel_y = 0
-	},
-/obj/item/device/light/zippo{
-	pixel_x = 8;
-	pixel_y = 9
-	},
-/obj/item/cigpacket{
-	pixel_x = -7;
-	pixel_y = 9
-	},
-/turf/simulated/floor/wood/two,
-/area/station/security/detectives_office)
 "ngj" = (
 /obj/item/cable_coil/green/cut/small,
 /turf/simulated/floor/plating,
@@ -38016,6 +38013,24 @@
 	icon_state = "green1"
 	},
 /area/station/bridge/customs)
+"nlL" = (
+/obj/table/wood/round,
+/obj/item/decoration/ashtray{
+	butts = 5;
+	name = "grubby old ashtray";
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/obj/item/device/light/zippo{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/obj/item/cigpacket{
+	pixel_x = -7;
+	pixel_y = 9
+	},
+/turf/simulated/floor/wood/two,
+/area/station/security/detectives_office)
 "nml" = (
 /obj/rack,
 /obj/item/clothing/mask/breath,
@@ -46418,17 +46433,6 @@
 	icon_state = "fblue2"
 	},
 /area/station/medical/head)
-"txf" = (
-/obj/machinery/recharge_station,
-/obj/decal/tile_edge/stripe{
-	dir = 6;
-	icon_state = "delivery2"
-	},
-/obj/machinery/camera/directional/east{
-	pixel_y = -10
-	},
-/turf/simulated/floor/black,
-/area/station/turret_protected/ai)
 "txj" = (
 /obj/lattice{
 	dir = 10;
@@ -49304,11 +49308,6 @@
 /obj/mapping_helper/firedoor_spawn,
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
-"vQC" = (
-/obj/filing_cabinet,
-/obj/noticeboard/persistent/detectives_office/directional/east,
-/turf/simulated/floor/carpet/grime,
-/area/station/security/detectives_office)
 "vQJ" = (
 /obj/submachine/chem_extractor,
 /turf/simulated/floor/wood,
@@ -89642,9 +89641,9 @@ smn
 kko
 kZi
 upt
-vQC
+esd
 mVo
-nga
+nlL
 cmr
 bhi
 oAu
@@ -111385,7 +111384,7 @@ aKr
 aKR
 iLO
 aMw
-aMA
+ivP
 aJZ
 fSh
 aPN
@@ -111687,7 +111686,7 @@ aKt
 aKS
 aKS
 aKS
-aMx
+iUs
 aJZ
 aOz
 aPP
@@ -112895,7 +112894,7 @@ all
 aLz
 aKS
 aKS
-aMx
+iUs
 aJZ
 baz
 bgp
@@ -113197,7 +113196,7 @@ aKx
 aTa
 aLB
 aMy
-txf
+iJJ
 aJZ
 fDb
 bgp
