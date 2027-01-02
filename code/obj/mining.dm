@@ -1280,6 +1280,7 @@ TYPEINFO_NEW(/turf/simulated/wall/auto/asteroid)
 
 	Del()
 		src.clear_marker()
+		global.classifier_registry.asteroid_index.unregister_hashmap_entry(src)
 		for(var/turf/T in orange(src, 1))
 			T.ClearSpecificOverlays("ast_edge_[get_dir(T, src)]")
 		..()
@@ -1366,7 +1367,7 @@ TYPEINFO_NEW(/turf/simulated/wall/auto/asteroid)
 		var/image/weather = GetOverlayImage("weather")
 		var/image/ambient = GetOverlayImage("ambient")
 
-		src.clear_marker()
+		global.classifier_registry.asteroid_index.unregister_hashmap_entry(src)
 		var/datum/ore/O = src.ore
 		var/datum/ore/event/E = src.event
 		if (src.invincible)
@@ -1422,6 +1423,7 @@ TYPEINFO_NEW(/turf/simulated/wall/auto/asteroid)
 		if (!istype(E))
 			return
 		src.event = E
+		global.classifier_registry.asteroid_index.register_hashmap_entry(src)
 		E.onGenerate(src)
 		if (E.prevent_excavation)
 			src.invincible = 1
@@ -2551,7 +2553,7 @@ TYPEINFO(/obj/item/cargotele)
 /proc/mining_scandecal(var/mob/living/user, var/turf/simulated/wall/auto/asteroid/AST, var/decalicon)
 	if(!user || !AST || AST.mining_marker || !decalicon)
 		return
-	var/image/mining_marker = image('icons/effects/mining_anomalies.dmi', AST, decalicon, ASTEROID_MINING_SCAN_DECAL_LAYER)
+	var/image/mining_marker = image('icons/effects/classifier_roktok_brackets.dmi', AST, decalicon, ASTEROID_MINING_SCAN_DECAL_LAYER)
 	AST.mining_marker = mining_marker
 	AST.marker_expiration_time = TIME + 2 MINUTES
 	mining_marker.appearance_flags = KEEP_APART | RESET_ALPHA | RESET_COLOR | TILE_BOUND

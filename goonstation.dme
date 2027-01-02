@@ -413,6 +413,7 @@
 #include "code\datums\DCS\components\visual_classifier_cargo.dm"
 #include "code\datums\DCS\components\visual_classifier_clown.dm"
 #include "code\datums\DCS\components\visual_classifier_janitorial.dm"
+#include "code\datums\DCS\components\visual_classifier_mining.dm"
 #include "code\datums\DCS\components\visual_classifier_redline.dm"
 #include "code\datums\DCS\components\waddling.dm"
 #include "code\datums\DCS\components\watcher.dm"

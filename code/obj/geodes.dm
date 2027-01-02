@@ -10,6 +10,14 @@ ADMIN_INTERACT_PROCS(/obj/geode, proc/break_open)
 	///Weighting var for the random asteroid generation
 	var/weight = 100
 
+	New()
+		. = ..()
+		global.classifier_registry.asteroid_index.register_hashmap_entry(src)
+
+	disposing()
+		global.classifier_registry.asteroid_index.unregister_hashmap_entry(src)
+		. = ..()
+
 	proc/break_open()
 		SHOULD_CALL_PARENT(TRUE)
 		src.broken = TRUE

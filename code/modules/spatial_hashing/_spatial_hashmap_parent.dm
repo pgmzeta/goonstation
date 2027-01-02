@@ -301,14 +301,22 @@ ABSTRACT_TYPE(/datum/spatial_hashmap)
 	// Increment a tracked atom's signal subscription count.
 	if (!src.tracked_atoms_with_subcount[tracked_atom])
 		src.tracked_atoms_with_subcount[tracked_atom] = 1
-		src.RegisterSignal(tracked_atom, XSIG_MOVABLE_TURF_CHANGED_SAFE, PROC_REF(update_entry))
-		src.RegisterSignal(tracked_atom, XSIG_MOVABLE_TURF_TO_NULLSPACE, PROC_REF(remove_entry))
-		src.RegisterSignal(tracked_atom, XSIG_MOVABLE_NULLSPACE_TO_TURF, PROC_REF(add_entry))
+		if (istype(tracked_atom, /atom/movable))
+			src.RegisterSignal(tracked_atom, XSIG_MOVABLE_TURF_CHANGED_SAFE, PROC_REF(update_entry))
+			src.RegisterSignal(tracked_atom, XSIG_MOVABLE_TURF_TO_NULLSPACE, PROC_REF(remove_entry))
+			src.RegisterSignal(tracked_atom, XSIG_MOVABLE_NULLSPACE_TO_TURF, PROC_REF(add_entry))
+		else if (istype(tracked_atom, /turf))
+			src.RegisterSignal(tracked_atom, COMSIG_TURF_REPLACED, PROC_REF(remove_entry))
+
 	else
 		src.tracked_atoms_with_subcount[tracked_atom] += 1
 
 	// Get the turf of the tracked atom directly from the XSIG component.
-	var/turf/T = tracked_atom.GetComponent(/datum/component/complexsignal/outermost_movable).previous_turf
+	var/turf/T
+	if (istype(tracked_atom, /atom/movable))
+		T = tracked_atom.GetComponent(/datum/component/complexsignal/outermost_movable).previous_turf
+	else if (istype(tracked_atom, /turf))
+		T = tracked_atom
 
 	// Associate the hashmap entry with the tracked atom and vice versa.
 	src.atoms_by_entry[entry] = tracked_atom
@@ -331,16 +339,24 @@ ABSTRACT_TYPE(/datum/spatial_hashmap)
 
 	// Get the turf of the tracked atom directly from the XSIG component.
 	// This ensures that the entry is removed from the correct cell in cases where it is removed after its loc is updated but before the hashmap is.
-	var/turf/T = tracked_atom.GetComponent(/datum/component/complexsignal/outermost_movable).previous_turf
+	var/turf/T
+	if (istype(tracked_atom, /atom/movable))
+		T = tracked_atom.GetComponent(/datum/component/complexsignal/outermost_movable).previous_turf
+	else if (istype(tracked_atom, /turf))
+		T = tracked_atom
 
 	// Decrement a tracked atom's signal subscription count.
 	src.tracked_atoms_with_subcount[tracked_atom] -= 1
 	if (!src.tracked_atoms_with_subcount[tracked_atom])
 		src.tracked_atoms_with_subcount -= tracked_atom
-		src.UnregisterSignal(tracked_atom, XSIG_MOVABLE_TURF_CHANGED_SAFE)
-		src.UnregisterSignal(tracked_atom, XSIG_MOVABLE_TURF_TO_NULLSPACE)
-		src.UnregisterSignal(tracked_atom, XSIG_MOVABLE_NULLSPACE_TO_TURF)
-
+	if (istype(tracked_atom, /atom/movable))
+		src.UnregisterSignals(tracked_atom, list(
+			XSIG_MOVABLE_TURF_CHANGED_SAFE,
+			XSIG_MOVABLE_TURF_TO_NULLSPACE,
+			XSIG_MOVABLE_NULLSPACE_TO_TURF)
+		)
+	else if (istype(tracked_atom, /turf))
+		src.UnregisterSignals(tracked_atom, list(COMSIG_TURF_REPLACED))
 	// Dissociate the hashmap entry with the tracked atom and vice versa.
 	src.atoms_by_entry -= entry
 	src.entries_by_atom[tracked_atom] -= entry

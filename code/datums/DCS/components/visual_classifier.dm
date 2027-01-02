@@ -7,6 +7,7 @@ var/datum/visual_classifier_registry/classifier_registry = new
 	var/datum/spatial_hashmap/classifier_targets/janitorial_index = new(name = "RAT//SCAN cleanup targets")
 	var/datum/spatial_hashmap/classifier_targets/cargo_index = new(name = "WAYBILL crates")
 	var/datum/spatial_hashmap/classifier_targets/slip_index = new(name = "B@NANA slip hazards")
+	var/datum/spatial_hashmap/classifier_targets/asteroid_index = new(name = "R0kT0k asteroid analysis")
 
 /datum/spatial_hashmap/classifier_targets
 	cell_size = 8
@@ -15,12 +16,19 @@ var/datum/visual_classifier_registry/classifier_registry = new
 		var/alist/anchors = src.supremum(viewer.mob.loc, radius)
 		var/check_footprints = length(anchors) < length(src.atoms_by_entry)
 		var/list/targets = list()
-		for (var/atom/movable/target as anything in anchors)
-			if (!isturf(target.loc))
-				continue
-			if (target.bound_x || target.bound_y || target.bound_width != world.icon_size || target.bound_height != world.icon_size || target.step_x || target.step_y)
-				anchors -= target
-				check_footprints = TRUE
+		for (var/atom/target as anything in anchors)
+
+			if (istype(target, /atom/movable))
+				if (!isturf(target.loc))
+					continue
+				var/atom/movable/AM = target
+				if (AM.bound_x || AM.bound_y || AM.bound_width != world.icon_size || AM.bound_height != world.icon_size || AM.step_x || AM.step_y)
+					anchors -= target
+					check_footprints = TRUE
+			else if (isturf(target))
+				if (visible_tiles[target])
+					targets += target
+
 			else if (visible_tiles[target.loc])
 				targets += target
 
@@ -71,7 +79,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 	var/tmp/client/viewer
 	var/tmp/datum/hud/visual_classifier/classifier_hud
 	var/tmp/scan_generation = 0
-	var/tmp/atom/movable/focused_target
+	var/tmp/atom/focused_target
 	var/tmp/obj/overlay/classifier_projection/projection
 	var/tmp/filter_class
 	var/tmp/list/datum/classifier_marker/callouts
@@ -303,7 +311,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 				else
 					src.vars[variable] = max(0, floor(newval))
 
-	proc/set_filter(category, atom/movable/sample)
+	proc/set_filter(category, atom/sample)
 		if (src.filter_class == category && src.focused_target == sample)
 			return
 		if (src.projection)
@@ -319,7 +327,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		if (!src.can_scan())
 			return
 		var/list/visible_atoms = src.scan_view()
-		var/atom/movable/subject = src.find_focus_target(target, visible_atoms)
+		var/atom/subject = src.find_focus_target(target, visible_atoms)
 		if (!subject)
 			boutput(src.wearer, SPAN_ALERT("NO HIT // Aim at a visible classifier target."))
 			return
@@ -333,7 +341,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		var/turf/tile = isturf(clicked) ? clicked : clicked?.loc
 		if (!istype(tile) || !(tile in visible_atoms))
 			return null
-		var/atom/movable/target = clicked
+		var/atom/target = clicked
 		if (istype(target) && (target in visible_atoms) && src.can_mark(target, src.classify(target)))
 			return target
 
@@ -341,7 +349,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		var/obj/fluid/spill = tile.active_liquid
 		if (spill && src.can_mark(spill, src.classify(spill)))
 			return spill
-		for (var/atom/movable/candidate in visible_atoms)
+		for (var/atom/candidate in visible_atoms)
 			if (candidate.loc == tile && src.can_mark(candidate, src.classify(candidate)))
 				return candidate
 		return null
@@ -360,10 +368,10 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 
 	proc/clear_callouts()
 		src.last_label_layout = null
-		for (var/atom/movable/target as anything in src.callouts)
+		for (var/atom/target as anything in src.callouts)
 			src.remove_callout(target)
 
-	proc/remove_callout(atom/movable/target)
+	proc/remove_callout(atom/target)
 		var/datum/classifier_callout/callout = src.callouts?[target]
 		if (!callout)
 			return
@@ -425,7 +433,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		var/list/visible_spills = list()
 		var/matches = 0
 		for (var/atom/seen as anything in visible_atoms)
-			var/atom/movable/target
+			var/atom/target
 			if (isturf(seen))
 				var/turf/tile = seen
 				if (label_layout)
@@ -451,7 +459,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 				continue
 
 			matches++
-			var/atom/movable/previous = targets_by_turf[tile]
+			var/atom/previous = targets_by_turf[tile]
 			if (previous && target != src.focused_target)
 				if (previous == src.focused_target || !src.prefer_tile_target(target, category, previous))
 					continue
@@ -468,7 +476,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		for (var/list/ring in distance_rings)
 			if (length(placements) >= src.target_limit)
 				break
-			for (var/atom/movable/target as anything in ring)
+			for (var/atom/target as anything in ring)
 				placements[target] = CLASSIFIER_BRACKETS
 				if (length(placements) >= src.target_limit)
 					break
@@ -477,10 +485,10 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		if (announce)
 			boutput(src.wearer, SPAN_NOTICE("[src.display_name] // [src.filter_class || "ALL"] // [matches] targets, [length(placements)] marked."))
 
-	proc/prefer_tile_target(atom/movable/target, category, atom/movable/previous)
+	proc/prefer_tile_target(atom/target, category, atom/previous)
 		return !src.callouts[previous] && (src.callouts[target] || category == src.priority_category)
 
-	proc/queue_target(atom/movable/target, list/distance_rings, list/placements)
+	proc/queue_target(atom/target, list/distance_rings, list/placements)
 		if (target == src.focused_target)
 			placements[target] = CLASSIFIER_BRACKETS
 			return
@@ -507,7 +515,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 			min_y = min(min_y, tile.y)
 			max_y = max(max_y, tile.y)
 		label_cells[src.wearer.loc] = FALSE
-		for (var/atom/movable/target as anything in placements)
+		for (var/atom/target as anything in placements)
 			var/datum/classifier_callout/callout = src.callouts[target]
 			if (!callout.tile_left && !callout.tile_bottom && callout.frame_width == tile_size && callout.frame_height == tile_size)
 				label_cells[target.loc] = FALSE
@@ -543,7 +551,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		var/label_count = 0
 		var/attempts = 0
 		var/list/unplaced = list()
-		for (var/atom/movable/target as anything in placements)
+		for (var/atom/target as anything in placements)
 			if (focus_only && target != src.focused_target)
 				continue
 			if (++attempts > src.label_attempt_limit)
@@ -560,14 +568,14 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 				placements[target] = corner
 				if (++label_count >= src.label_limit)
 					return
-		for (var/atom/movable/target as anything in unplaced)
+		for (var/atom/target as anything in unplaced)
 			var/corner = src.find_label_corner(target, src.callouts[target], label_cells)
 			if (corner)
 				placements[target] = corner
 				if (++label_count >= src.label_limit)
 					return
 
-	proc/find_label_corner(atom/movable/target, datum/classifier_callout/callout, list/label_cells)
+	proc/find_label_corner(atom/target, datum/classifier_callout/callout, list/label_cells)
 		var/static/list/east_first = list(NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)
 		var/static/list/west_first = list(NORTHWEST, NORTHEAST, SOUTHWEST, SOUTHEAST)
 		var/list/corners = target.x > src.wearer.x ? west_first : east_first
@@ -576,7 +584,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 				return corner
 		return CLASSIFIER_BRACKETS
 
-	proc/claim_label_cells(atom/movable/target, datum/classifier_callout/callout, corner, list/label_cells)
+	proc/claim_label_cells(atom/target, datum/classifier_callout/callout, corner, list/label_cells)
 		var/tile_size = world.icon_size
 		var/left = callout.tile_left + callout.label_left(corner)
 		var/bottom = callout.tile_bottom + callout.label_bottom(corner)
@@ -605,10 +613,10 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 
 	proc/sync_callouts(list/visible_atoms, list/placements, list/visible_spills, list/label_layout)
 		var/max_frame_size = world.icon_size * max(1, src.max_frame_tiles)
-		for (var/atom/movable/target as anything in src.callouts)
+		for (var/atom/target as anything in src.callouts)
 			if (isnull(placements[target]))
 				src.remove_callout(target)
-		for (var/atom/movable/target as anything in placements)
+		for (var/atom/target as anything in placements)
 			var/datum/classifier_callout/callout = src.callouts[target]
 			if (!callout)
 				callout = new src.callout_type
@@ -641,7 +649,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 			src.place_labels(visible_atoms, placements, focus_only = src.label_mode == CLASSIFIER_LABELS_HOVER)
 		src.last_label_layout = label_layout
 		var/hover_labels = src.label_mode == CLASSIFIER_LABELS_HOVER && src.label_limit > 0 && src.label_attempt_limit > 0
-		for (var/atom/movable/target as anything in placements)
+		for (var/atom/target as anything in placements)
 			var/datum/classifier_callout/callout = src.callouts[target]
 			var/focused = target == src.focused_target
 			var/hover_only = hover_labels && !focused
@@ -657,7 +665,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 				glitch_chance = src.glitch_chance_for(target)
 			callout.present(src.classifier_hud.clients, corner, focused, caption, glitch_chance, focused ? src.projection : null, hover_only)
 
-	proc/can_mark(atom/movable/target, category)
+	proc/can_mark(atom/target, category)
 		if (!category || QDELETED(target) || target.invisibility || !target.alpha || !isturf(target.loc) || target.plane == PLANE_UNDERFLOOR || !target.icon)
 			return FALSE
 		if (ismob(target))
@@ -676,7 +684,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		src.categories_by_type = null
 		src.flavor_rule_by_type = null
 
-	proc/classify(atom/movable/target)
+	proc/classify(atom/target)
 		if (isnull(src.categories_by_type))
 			src.build_rules()
 		return src.categories_by_type[target.type]
@@ -691,19 +699,19 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 		if (!islist(roots))
 			return
 		for (var/root_type in roots)
-			if (!ispath(root_type, /atom/movable))
+			if (!ispath(root_type, /atom))
 				continue
 			for (var/subtype in typesof(root_type))
 				src.categories_by_type[subtype] = category
 
-	proc/caption_for(atom/movable/target, category)
+	proc/caption_for(atom/target, category)
 		if (islist(src.flavor_labels) && length(src.flavor_labels))
 			LAZYLISTINIT(src.flavor_rule_by_type)
 			var/rule = src.flavor_rule_by_type[target.type]
 			if (isnull(rule))
 				rule = FALSE
 				for (var/path in src.flavor_labels)
-					if (ispath(path, /atom/movable) && istype(target, path) && (!rule || ispath(path, rule)))
+					if (ispath(path, /atom) && istype(target, path) && (!rule || ispath(path, rule)))
 						rule = path
 				src.flavor_rule_by_type[target.type] = rule
 			if (rule && istext(src.flavor_labels[rule]) && length(src.flavor_labels[rule]))
@@ -713,7 +721,7 @@ ABSTRACT_TYPE(/datum/component/visual_classifier)
 	proc/class_color(category)
 		return src.category_colors[category] || "#ffffff"
 
-	proc/glitch_chance_for(atom/movable/target)
+	proc/glitch_chance_for(atom/target)
 		return src.label_glitch_chance
 
 /datum/classifier_spill

@@ -48,6 +48,13 @@ ABSTRACT_TYPE(/obj/item/clothing/glasses/classifier)
 	item_state = "redline"
 	classifier_type = /datum/component/visual_classifier/redline
 
+/obj/item/clothing/glasses/classifier/roktok
+	name = "R0KT0K mineral analysis visor"
+	desc = "Remote tetrahertz analysis of imperfections in mineral, ore, rock, and stone."
+	icon_state = "waybill"
+	item_state = "waybill"
+	classifier_type = /datum/component/visual_classifier/mining
+
 /atom/movable/screen/classifier_boot
 	name = "boot screen"
 	icon = 'icons/effects/classifier_boot.dmi'

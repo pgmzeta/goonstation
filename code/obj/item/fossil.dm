@@ -8,6 +8,12 @@ ABSTRACT_TYPE(/obj/item/fossil)
 	New()
 		. = ..()
 		src.icon_state = "fossil_[rand(1,src.sprite_count)]$$[src.default_material]"
+		global.classifier_registry.asteroid_index.register_hashmap_entry(src)
+
+	disposing()
+		global.classifier_registry.asteroid_index.unregister_hashmap_entry(src)
+		. = ..()
+
 
 	afterattack(var/atom/A, var/mob/user)
 		if(istype(A, /obj/machinery/computer/genetics))

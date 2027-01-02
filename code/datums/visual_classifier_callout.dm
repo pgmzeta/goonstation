@@ -102,7 +102,7 @@ ABSTRACT_TYPE(/datum/classifier_marker)
 		src.bracket.set_frame_color(marker.tint)
 		src.bracket.appearance_flags = marker.frame_flags
 		if (marker.hover_only)
-			src.hover_hint = new(null, marker.target, src.bracket.icon, "hover_hint")
+			src.hover_hint = new(null, marker.target, src.bracket.icon, marker.hover_hint_state)
 			src.hover_hint.color = marker.tint
 			src.bracket.vis_contents += src.hover_hint
 		src.add_image(src.bracket)
@@ -150,6 +150,7 @@ ABSTRACT_TYPE(/datum/classifier_marker)
 	var/image/classifier_frame/private_image
 	var/atom/movable/screen/classifier_hover_hint/hover_hint
 	var/hover_only = FALSE
+	var/hover_hint_state = "hover_hint"
 	var/category
 	var/side
 	var/locked
@@ -359,7 +360,7 @@ ABSTRACT_TYPE(/datum/classifier_marker)
 		src.private_image.pixel_y = src.offset_y
 		if (hover_only)
 			if (!src.hover_hint)
-				src.hover_hint = new(null, src.target, src.private_image.icon, "hover_hint")
+				src.hover_hint = new(null, src.target, src.private_image.icon, src.hover_hint_state)
 				src.private_image.vis_contents += src.hover_hint
 			src.hover_hint.color = src.tint
 			if (src.frame_width > world.icon_size || src.frame_height > world.icon_size)
